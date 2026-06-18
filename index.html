@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Girl on the Train — Glossary</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink:    #1a1a2e;
+    --fog:    #e8e4de;
+    --paper:  #f5f2ed;
+    --card:   #ffffff;
+    --red:    #c0392b;
+    --amber:  #d4870a;
+    --green:  #2a7a4b;
+    --muted:  #8a8580;
+    --border: #ddd9d2;
+  }
+  body { background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* HEADER */
+  header { padding:18px 20px 14px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  header h1 { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; }
+  header span { font-size:0.72rem; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; }
+  .header-stats { margin-left:auto; display:flex; gap:16px; }
+  .stat { text-align:center; }
+  .stat-n { font-size:1rem; font-weight:600; line-height:1; }
+  .stat-l { font-size:0.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px; }
+  .stat-n.red   { color:var(--red); }
+  .stat-n.amber { color:var(--amber); }
+  .stat-n.green { color:var(--green); }
+
+  /* SETUP SCREEN */
+  #setup-screen { display:flex; flex-direction:column; align-items:center; padding:40px 24px; gap:24px; max-width:520px; margin:0 auto; width:100%; }
+  #setup-screen.hidden { display:none; }
+  .setup-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; text-align:center; }
+  .setup-sub { font-size:0.85rem; color:var(--muted); text-align:center; line-height:1.5; }
+  .setup-section { width:100%; }
+  .setup-label { font-size:0.7rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+
+  /* session size picker */
+  .size-grid { display:flex; gap:8px; flex-wrap:wrap; }
+  .size-btn { flex:1; min-width:60px; padding:12px 8px; border:1px solid var(--border); border-radius:10px; background:transparent;
+    font-family:'Inter',sans-serif; font-size:0.9rem; font-weight:600; color:var(--ink); cursor:pointer; transition:all 0.15s; text-align:center; }
+  .size-btn:hover  { border-color:var(--ink); }
+  .size-btn.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+  /* category filter */
+  .cat-grid { display:flex; gap:8px; flex-wrap:wrap; }
+  .cat-btn { padding:7px 14px; border:1px solid var(--border); border-radius:99px; background:transparent;
+    font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:var(--muted); cursor:pointer; transition:all 0.15s; }
+  .cat-btn:hover  { border-color:var(--ink); color:var(--ink); }
+  .cat-btn.active { background:var(--ink); border-color:var(--ink); color:#fff; }
+
+  .btn-start { width:100%; padding:16px; background:var(--ink); color:#fff; border:none; border-radius:12px;
+    font-family:'Inter',sans-serif; font-size:1rem; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
+  .btn-start:hover { opacity:0.85; }
+
+  /* STUDY AREA */
+  #study-area { display:none; flex-direction:column; align-items:center; padding:20px 20px 40px; }
+  #study-area.active { display:flex; }
+
+  .category { font-size:0.68rem; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .category::before,.category::after { content:''; display:block; width:24px; height:1px; background:var(--border); }
+
+  /* CARD */
+  .card-wrap { width:100%; max-width:520px; perspective:1200px; cursor:pointer; margin-bottom:20px; }
+  .card-inner { position:relative; width:100%; min-height:320px; transform-style:preserve-3d; transition:transform 0.5s cubic-bezier(0.4,0,0.2,1); }
+  .card-inner.flipped { transform:rotateY(180deg); }
+  .card-face { position:absolute; width:100%; min-height:320px; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    box-shadow:0 4px 24px rgba(26,26,46,0.10); padding:28px 28px 20px; display:flex; flex-direction:column; }
+  .card-back { transform:rotateY(180deg); }
+
+  /* front */
+  .card-hint { font-size:0.65rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:12px; }
+  .front-top { display:flex; align-items:flex-start; gap:16px; }
+  .card-visual { font-size:3.2rem; line-height:1; flex-shrink:0; width:64px; text-align:center; margin-top:4px; }
+  .card-word  { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; letter-spacing:-0.02em; line-height:1.1; }
+  .card-pos   { font-size:0.75rem; font-style:italic; color:var(--muted); margin-top:4px; }
+  .card-tap   { margin-top:auto; padding-top:20px; font-size:0.68rem; color:var(--border); text-align:right; letter-spacing:0.04em; }
+
+  /* back */
+  .back-visual { width:100%; height:110px; border-radius:10px; overflow:hidden; margin-bottom:16px; background:var(--fog); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .back-visual svg { width:100%; height:100%; }
+  .card-def  { font-size:0.95rem; line-height:1.6; color:var(--ink); margin-bottom:14px; }
+  .card-example { font-size:0.8rem; line-height:1.55; color:var(--muted); font-style:italic; border-left:2px solid var(--border); padding-left:12px; }
+
+  /* VERDICTS */
+  .verdicts { display:flex; gap:10px; width:100%; max-width:520px; opacity:0; pointer-events:none; transform:translateY(6px); transition:opacity 0.3s,transform 0.3s; margin-bottom:20px; }
+  .verdicts.visible { opacity:1; pointer-events:all; transform:translateY(0); }
+  .btn { flex:1; padding:13px 8px; border:none; border-radius:10px; font-family:'Inter',sans-serif;
+    font-size:0.8rem; font-weight:600; cursor:pointer; transition:filter 0.15s,transform 0.1s;
+    display:flex; flex-direction:column; align-items:center; gap:2px; line-height:1.2; }
+  .btn:hover  { filter:brightness(0.93); }
+  .btn:active { transform:scale(0.97); }
+  .btn-sub { font-size:0.65rem; font-weight:400; opacity:0.75; }
+  .btn-no  { background:#fde8e6; color:var(--red); }
+  .btn-hmm { background:#fef3e0; color:var(--amber); }
+  .btn-yes { background:#e2f4eb; color:var(--green); }
+
+  /* PROGRESS */
+  .progress-wrap { width:100%; max-width:520px; }
+  .progress-label { display:flex; justify-content:space-between; font-size:0.68rem; color:var(--muted); margin-bottom:5px; }
+  .progress-bar { height:4px; background:var(--fog); border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; background:var(--ink); border-radius:99px; transition:width 0.4s ease; }
+
+  /* DONE SCREEN */
+  #done-screen { display:none; flex-direction:column; align-items:center; text-align:center; gap:14px; max-width:420px; padding:40px 24px; margin:0 auto; }
+  #done-screen.active { display:flex; }
+  .done-title { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; }
+  .done-sub { color:var(--muted); font-size:0.85rem; line-height:1.6; }
+  .done-grid { display:flex; gap:24px; margin:6px 0; }
+  .done-stat { text-align:center; }
+  .done-stat-n { font-size:2rem; font-weight:700; line-height:1; }
+  .done-stat-l { font-size:0.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:3px; }
+  .btn-restart { padding:13px 32px; background:var(--ink); color:#fff; border:none; border-radius:10px;
+    font-family:'Inter',sans-serif; font-size:0.88rem; font-weight:600; cursor:pointer; transition:opacity 0.15s; }
+  .btn-restart:hover { opacity:0.85; }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .btn-secondary { padding:11px 20px; background:transparent; color:var(--ink); border:1px solid var(--border);
+    border-radius:10px; font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:500; cursor:pointer; transition:background 0.15s; }
+  .btn-secondary:hover { background:var(--fog); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>The Girl on the Train</h1>
+    <span>Advanced Glossary · Flashcards</span>
+  </div>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-n red"   id="s-hard">—</div><div class="stat-l">Again</div></div>
+    <div class="stat"><div class="stat-n amber" id="s-ok">—</div><div class="stat-l">Almost</div></div>
+    <div class="stat"><div class="stat-n green" id="s-good">—</div><div class="stat-l">Got it</div></div>
+  </div>
+</header>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-title">Ready to study?</div>
+  <p class="setup-sub">Choose how many cards per session and which category to focus on.</p>
+
+  <div class="setup-section">
+    <div class="setup-label">Cards per session</div>
+    <div class="size-grid" id="size-grid">
+      <button class="size-btn" onclick="setSize(5)">5</button>
+      <button class="size-btn" onclick="setSize(10)">10</button>
+      <button class="size-btn" onclick="setSize(15)">15</button>
+      <button class="size-btn active" onclick="setSize(0)">All</button>
+    </div>
+  </div>
+
+  <div class="setup-section">
+    <div class="setup-label">Category</div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+
+  <button class="btn-start" onclick="startSession()">Start →</button>
+</div>
+
+<!-- STUDY -->
+<div id="study-area">
+  <div class="category" id="cat-label">—</div>
+
+  <div class="card-wrap" id="card-wrap" onclick="flipCard()">
+    <div class="card-inner" id="card-inner">
+
+      <div class="card-face card-front">
+        <div class="card-hint">What does this mean?</div>
+        <div class="front-top">
+          <div class="card-visual" id="front-emoji"></div>
+          <div>
+            <div class="card-word" id="front-word"></div>
+            <div class="card-pos"  id="front-pos"></div>
+          </div>
+        </div>
+        <div class="card-tap">tap to reveal ↓</div>
+      </div>
+
+      <div class="card-face card-back">
+        <div class="back-visual" id="back-visual"></div>
+        <div class="card-def"     id="back-def"></div>
+        <div class="card-example" id="back-ex"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="verdicts" id="verdicts">
+    <button class="btn btn-no"  onclick="grade(0)">✕<span class="btn-sub">Again</span></button>
+    <button class="btn btn-hmm" onclick="grade(1)">~<span class="btn-sub">Almost</span></button>
+    <button class="btn btn-yes" onclick="grade(2)">✓<span class="btn-sub">Got it</span></button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="prog-text">Card 1 of —</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="done-screen">
+  <div class="done-title">Round complete.</div>
+  <p class="done-sub">Cards marked <em>Again</em> come back first next round.</p>
+  <div class="done-grid">
+    <div class="done-stat"><div class="done-stat-n red"   id="d-hard">0</div><div class="done-stat-l">Again</div></div>
+    <div class="done-stat"><div class="done-stat-n amber" id="d-ok">0</div><div class="done-stat-l">Almost</div></div>
+    <div class="done-stat"><div class="done-stat-n green" id="d-good">0</div><div class="done-stat-l">Got it</div></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-restart"   onclick="nextRound()">Next round →</button>
+    <button class="btn-secondary" onclick="reviewWeak()">Weak cards only</button>
+    <button class="btn-secondary" onclick="goSetup()">Change session</button>
+  </div>
+</div>
+
+<script>
+// ── CARD DATA ──────────────────────────────────────────────────────────────
+// emoji: shown on front. svg: inline SVG scene shown on back.
+// SVGs are simple abstract illustrations that evoke the word's feeling.
+
+const svgScenes = {
+  // a lone figure on a grey platform, sky empty
+  bleak: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#c8cdd6"/>
+    <rect y="80" width="400" height="30" fill="#8a9099"/>
+    <rect x="30" y="55" width="8" height="26" fill="#5a6070"/>
+    <rect x="60" y="45" width="8" height="36" fill="#5a6070"/>
+    <rect x="90" y="50" width="8" height="31" fill="#5a6070"/>
+    <ellipse cx="300" cy="75" rx="18" ry="4" fill="#5a6070" opacity="0.4"/>
+    <rect x="293" y="50" width="6" height="26" fill="#3a3f4a"/>
+    <ellipse cx="296" cy="47" rx="7" ry="7" fill="#3a3f4a"/>
+    <line x1="0" y1="80" x2="400" y2="80" stroke="#6a7080" stroke-width="2"/>
+  </svg>`,
+
+  stark: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <rect x="195" y="10" width="10" height="90" fill="#1a1a2e"/>
+    <rect x="80" y="52" width="240" height="6" fill="#1a1a2e"/>
+    <circle cx="200" cy="55" r="14" fill="#f0eeea" stroke="#1a1a2e" stroke-width="3"/>
+  </svg>`,
+
+  sullen: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#ddd8d0"/>
+    <circle cx="200" cy="52" r="36" fill="#b0a898"/>
+    <circle cx="188" cy="46" r="4" fill="#3a3530"/>
+    <circle cx="212" cy="46" r="4" fill="#3a3530"/>
+    <path d="M182 66 Q200 58 218 66" stroke="#3a3530" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <line x1="160" y1="38" x2="180" y2="44" stroke="#3a3530" stroke-width="2"/>
+    <line x1="240" y1="38" x2="220" y2="44" stroke="#3a3530" stroke-width="2"/>
+  </svg>`,
+
+  hollow: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#ede9e2"/>
+    <circle cx="200" cy="55" r="42" fill="none" stroke="#8a8580" stroke-width="4"/>
+    <circle cx="200" cy="55" r="28" fill="none" stroke="#c0bbb4" stroke-width="2"/>
+    <circle cx="200" cy="55" r="10" fill="none" stroke="#d8d3cc" stroke-width="1.5"/>
+  </svg>`,
+
+  blunt: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <rect x="60" y="46" width="280" height="18" rx="2" fill="#1a1a2e"/>
+    <rect x="320" y="40" width="24" height="30" rx="3" fill="#1a1a2e"/>
+  </svg>`,
+
+  murky: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#3a4a3a"/>
+    <ellipse cx="200" cy="55" rx="160" ry="40" fill="#2a3a2a" opacity="0.7"/>
+    <ellipse cx="200" cy="55" rx="100" ry="25" fill="#1a2a1a" opacity="0.7"/>
+    <ellipse cx="200" cy="55" rx="50"  ry="12" fill="#0a1a0a" opacity="0.6"/>
+    <circle cx="200" cy="55" r="6" fill="#8aaa88" opacity="0.5"/>
+  </svg>`,
+
+  shrewd: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="200" cy="50" r="32" fill="#d4c9b8"/>
+    <circle cx="188" cy="46" r="5" fill="#1a1a2e"/>
+    <circle cx="212" cy="46" r="5" fill="#1a1a2e"/>
+    <circle cx="190" cy="44" r="2" fill="#fff" opacity="0.6"/>
+    <circle cx="214" cy="44" r="2" fill="#fff" opacity="0.6"/>
+    <path d="M186 60 Q200 68 214 60" stroke="#1a1a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M178 38 Q188 34 198 40" stroke="#1a1a2e" stroke-width="1.5" fill="none"/>
+    <path d="M222 38 Q212 34 202 40" stroke="#1a1a2e" stroke-width="1.5" fill="none"/>
+    <line x1="230" y1="30" x2="260" y2="18" stroke="#8a8580" stroke-width="1" stroke-dasharray="3,3"/>
+    <circle cx="268" cy="14" r="5" fill="none" stroke="#8a8580" stroke-width="1.5"/>
+  </svg>`,
+
+  raw: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f5e8e8"/>
+    <ellipse cx="200" cy="55" rx="70" ry="38" fill="#e8b0a8" opacity="0.6"/>
+    <ellipse cx="200" cy="55" rx="40" ry="22" fill="#d07868"/>
+    <path d="M170 40 Q200 20 230 40 Q250 55 230 70 Q200 90 170 70 Q150 55 170 40Z" fill="none" stroke="#c05848" stroke-width="2"/>
+  </svg>`,
+
+  numb: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#d8dce0"/>
+    <circle cx="200" cy="52" r="34" fill="#b8bec4"/>
+    <circle cx="188" cy="47" r="4" fill="#808890"/>
+    <circle cx="212" cy="47" r="4" fill="#808890"/>
+    <line x1="185" y1="62" x2="215" y2="62" stroke="#808890" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="60"  y1="55" x2="140" y2="55" stroke="#c8cdd4" stroke-width="20" stroke-linecap="round"/>
+    <line x1="260" y1="55" x2="340" y2="55" stroke="#c8cdd4" stroke-width="20" stroke-linecap="round"/>
+  </svg>`,
+
+  brittle: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <polygon points="200,15 280,90 120,90" fill="none" stroke="#8a8580" stroke-width="2.5"/>
+    <line x1="200" y1="15" x2="185" y2="60" stroke="#1a1a2e" stroke-width="2" stroke-dasharray="0"/>
+    <line x1="185" y1="60" x2="240" y2="80" stroke="#1a1a2e" stroke-width="2"/>
+    <polygon points="195,58 215,58 208,80 188,80" fill="#e0dcd6" stroke="#8a8580" stroke-width="1"/>
+    <line x1="162" y1="70" x2="148" y2="95" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <line x1="230" y1="55" x2="255" y2="40" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3,2"/>
+  </svg>`,
+
+  dreary: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#9aa0a8"/>
+    <rect y="70" width="400" height="40" fill="#707880"/>
+    <ellipse cx="100" cy="60" rx="80" ry="30" fill="#b0b8c0" opacity="0.6"/>
+    <ellipse cx="280" cy="50" rx="100" ry="35" fill="#a8b0b8" opacity="0.6"/>
+    <line x1="80"  y1="30" x2="75"  y2="70" stroke="#6a7280" stroke-width="1" opacity="0.7"/>
+    <line x1="140" y1="20" x2="134" y2="70" stroke="#6a7280" stroke-width="1" opacity="0.7"/>
+    <line x1="200" y1="15" x2="195" y2="70" stroke="#6a7280" stroke-width="1" opacity="0.7"/>
+    <line x1="260" y1="22" x2="256" y2="70" stroke="#6a7280" stroke-width="1" opacity="0.7"/>
+    <line x1="320" y1="28" x2="316" y2="70" stroke="#6a7280" stroke-width="1" opacity="0.7"/>
+  </svg>`,
+
+  brood: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#1a1a2e"/>
+    <circle cx="200" cy="55" r="30" fill="#2a2a4e"/>
+    <circle cx="190" cy="48" r="4" fill="#8a8ab0"/>
+    <circle cx="210" cy="48" r="4" fill="#8a8ab0"/>
+    <path d="M186 65 Q200 60 214 65" stroke="#8a8ab0" stroke-width="2" fill="none"/>
+    <path d="M230 30 Q250 20 260 30 Q255 40 245 38" stroke="#8a8ab0" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <path d="M255 38 Q265 45 258 50" stroke="#8a8ab0" stroke-width="1.5" fill="none" stroke-dasharray="2,2"/>
+    <circle cx="258" cy="52" r="2" fill="#8a8ab0"/>
+  </svg>`,
+
+  "dwell on": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <path d="M80 55 Q200 10 320 55" stroke="#8a8580" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+    <path d="M80 55 Q200 100 320 55" stroke="#8a8580" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+    <circle cx="200" cy="55" r="18" fill="#1a1a2e"/>
+    <path d="M195 48 L205 48 L205 58 L200 64 L195 58Z" fill="#f0eeea"/>
+    <circle cx="80"  cy="55" r="6" fill="#c0392b"/>
+    <circle cx="320" cy="55" r="6" fill="#c0392b"/>
+    <path d="M106 55 Q150 35 175 50" stroke="#c0392b" stroke-width="1" fill="none" marker-end="url(#arr)"/>
+  </svg>`,
+
+  fester: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#2a2010"/>
+    <ellipse cx="200" cy="65" rx="100" ry="30" fill="#3a2a08" opacity="0.8"/>
+    <ellipse cx="200" cy="60" rx="60"  ry="20" fill="#5a3a08"/>
+    <ellipse cx="200" cy="55" rx="30"  ry="12" fill="#8a5a10"/>
+    <path d="M200 43 L200 10" stroke="#6a8a10" stroke-width="2"/>
+    <path d="M200 10 Q210 5 208 12" stroke="#6a8a10" stroke-width="1.5" fill="none"/>
+    <path d="M200 10 Q190 5 192 12" stroke="#6a8a10" stroke-width="1.5" fill="none"/>
+    <path d="M180 48 L165 25" stroke="#6a8a10" stroke-width="1.5"/>
+    <path d="M220 48 L235 25" stroke="#6a8a10" stroke-width="1.5"/>
+  </svg>`,
+
+  unravel: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <path d="M80 55 Q120 30 160 55 Q200 80 240 55 Q280 30 320 55" stroke="#1a1a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M240 55 Q280 80 340 90" stroke="#c0392b" stroke-width="2" fill="none" stroke-dasharray="5,3"/>
+    <circle cx="240" cy="55" r="5" fill="#c0392b"/>
+    <line x1="330" y1="85" x2="360" y2="100" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="3,2"/>
+  </svg>`,
+
+  lurk: `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#0a0a18"/>
+    <rect x="0" y="70" width="400" height="40" fill="#1a1a30"/>
+    <rect x="60"  y="20" width="50" height="55" fill="#141428"/>
+    <rect x="160" y="30" width="60" height="45" fill="#141428"/>
+    <rect x="270" y="15" width="70" height="60" fill="#141428"/>
+    <ellipse cx="340" cy="68" rx="12" ry="5" fill="#3a3a60" opacity="0.8"/>
+    <circle cx="336" cy="62" r="3" fill="#5a5a90" opacity="0.7"/>
+    <circle cx="344" cy="62" r="3" fill="#5a5a90" opacity="0.7"/>
+  </svg>`,
+
+  "lash out": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f5e8e6"/>
+    <line x1="200" y1="55" x2="310" y2="25" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+    <line x1="200" y1="55" x2="330" y2="55" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+    <line x1="200" y1="55" x2="310" y2="85" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="200" cy="55" r="22" fill="#1a1a2e"/>
+    <line x1="200" y1="55" x2="90"  y2="55" stroke="#8a8580" stroke-width="2"/>
+  </svg>`,
+
+  "let on": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8f0e8"/>
+    <circle cx="150" cy="55" r="28" fill="#2a7a4b"/>
+    <rect x="145" y="35" width="10" height="28" rx="2" fill="#fff"/>
+    <rect x="145" y="68" width="10" height="10" rx="2" fill="#fff"/>
+    <path d="M190 55 L250 55" stroke="#1a1a2e" stroke-width="2" marker-end="url(#arr)"/>
+    <circle cx="290" cy="55" r="28" fill="#d4870a" opacity="0.3"/>
+    <text x="282" y="60" font-size="20" fill="#d4870a">!</text>
+  </svg>`,
+
+  "gloss over": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <rect x="60" y="30" width="280" height="18" rx="3" fill="#c0bbb4"/>
+    <rect x="60" y="56" width="280" height="18" rx="3" fill="#c0bbb4"/>
+    <rect x="60" y="82" width="180" height="18" rx="3" fill="#c0bbb4"/>
+    <rect x="80" y="52" width="240" height="28" rx="4" fill="#f5f2ed" opacity="0.85"/>
+    <line x1="80" y1="65" x2="320" y2="65" stroke="#e8e4de" stroke-width="12" stroke-linecap="round"/>
+  </svg>`,
+
+  "pin down": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="200" cy="55" r="38" fill="none" stroke="#c0bbb4" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <circle cx="200" cy="55" r="24" fill="none" stroke="#8a8580" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <circle cx="200" cy="55" r="10" fill="none" stroke="#1a1a2e" stroke-width="1.5"/>
+    <line x1="200" y1="10" x2="200" y2="45" stroke="#c0392b" stroke-width="2"/>
+    <circle cx="200" cy="55" r="4" fill="#c0392b"/>
+    <polygon points="196,8 204,8 200,20" fill="#c0392b"/>
+  </svg>`,
+
+  "make out": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#d0d8e0"/>
+    <ellipse cx="280" cy="55" rx="60" ry="38" fill="#e8eef4" opacity="0.4"/>
+    <ellipse cx="280" cy="55" rx="35" ry="22" fill="#b0bac8" opacity="0.5"/>
+    <circle cx="280" cy="55" r="12" fill="#6a7888" opacity="0.7"/>
+    <ellipse cx="120" cy="55" rx="20" ry="30" fill="#1a1a2e" opacity="0.9"/>
+    <ellipse cx="123" cy="55" rx="10" ry="18" fill="#2a2a4e"/>
+    <line x1="143" y1="55" x2="220" y2="55" stroke="#1a1a2e" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+  </svg>`,
+
+  "get away with": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8f0e8"/>
+    <rect x="50" y="60" width="120" height="35" rx="4" fill="#8a9090"/>
+    <rect x="60" y="50" width="100" height="15" rx="2" fill="#707878"/>
+    <circle cx="80"  cy="100" r="10" fill="#404040"/>
+    <circle cx="150" cy="100" r="10" fill="#404040"/>
+    <path d="M170 75 Q220 40 310 55" stroke="#2a7a4b" stroke-width="2.5" fill="none" stroke-dasharray="6,3"/>
+    <polygon points="305,48 318,55 305,62" fill="#2a7a4b"/>
+    <circle cx="330" cy="55" r="8" fill="#2a7a4b" opacity="0.3"/>
+  </svg>`,
+
+  "face up to": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <circle cx="130" cy="55" r="25" fill="#8a8580"/>
+    <circle cx="126" cy="49" r="3.5" fill="#f0eeea"/>
+    <circle cx="134" cy="49" r="3.5" fill="#f0eeea"/>
+    <path d="M122 62 Q130 68 138 62" stroke="#f0eeea" stroke-width="2" fill="none"/>
+    <rect x="175" y="20" width="80" height="70" rx="4" fill="#1a1a2e"/>
+    <rect x="183" y="28" width="64" height="54" rx="2" fill="#2a2a4e"/>
+    <line x1="193" y1="42" x2="237" y2="42" stroke="#8a8ab0" stroke-width="2"/>
+    <line x1="193" y1="52" x2="237" y2="52" stroke="#8a8ab0" stroke-width="2"/>
+    <line x1="193" y1="62" x2="220" y2="62" stroke="#8a8ab0" stroke-width="2"/>
+    <line x1="157" y1="55" x2="173" y2="55" stroke="#c0392b" stroke-width="2.5" marker-end="url(#arr)"/>
+  </svg>`,
+
+  "catch on": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f5f0e8"/>
+    <circle cx="200" cy="45" r="30" fill="#f5c842" opacity="0.25"/>
+    <circle cx="200" cy="45" r="18" fill="#f5c842" opacity="0.5"/>
+    <circle cx="200" cy="45" r="8"  fill="#d4a800"/>
+    <line x1="200" y1="10" x2="200" y2="18" stroke="#d4a800" stroke-width="2"/>
+    <line x1="230" y1="18" x2="224" y2="24" stroke="#d4a800" stroke-width="2"/>
+    <line x1="238" y1="45" x2="230" y2="45" stroke="#d4a800" stroke-width="2"/>
+    <line x1="230" y1="72" x2="224" y2="66" stroke="#d4a800" stroke-width="2"/>
+    <line x1="170" y1="18" x2="176" y2="24" stroke="#d4a800" stroke-width="2"/>
+    <line x1="162" y1="45" x2="170" y2="45" stroke="#d4a800" stroke-width="2"/>
+    <line x1="170" y1="72" x2="176" y2="66" stroke="#d4a800" stroke-width="2"/>
+    <path d="M165 90 Q200 78 235 90" stroke="#1a1a2e" stroke-width="2" fill="none"/>
+    <text x="185" y="108" font-size="11" fill="#8a8580" font-family="serif">ah, I see!</text>
+  </svg>`,
+
+  "cover up": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <rect x="140" y="40" width="120" height="50" rx="3" fill="#c0392b" opacity="0.3"/>
+    <line x1="150" y1="52" x2="250" y2="52" stroke="#c0392b" stroke-width="2"/>
+    <line x1="150" y1="64" x2="250" y2="64" stroke="#c0392b" stroke-width="2"/>
+    <line x1="150" y1="76" x2="210" y2="76" stroke="#c0392b" stroke-width="2"/>
+    <rect x="100" y="28" width="200" height="58" rx="6" fill="#1a1a2e" opacity="0.85"/>
+    <line x1="120" y1="45" x2="280" y2="45" stroke="#2a2a4e" stroke-width="8" stroke-linecap="round"/>
+    <line x1="120" y1="57" x2="280" y2="57" stroke="#2a2a4e" stroke-width="8" stroke-linecap="round"/>
+    <line x1="120" y1="69" x2="220" y2="69" stroke="#2a2a4e" stroke-width="8" stroke-linecap="round"/>
+  </svg>`,
+
+  "play down": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <path d="M80 85 L140 35 L200 55 L260 20 L320 45" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M80 85 L140 72 L200 76 L260 68 L320 73" stroke="#2a7a4b" stroke-width="2.5" fill="none" stroke-dasharray="5,3" stroke-linecap="round"/>
+    <text x="326" y="48" font-size="10" fill="#c0392b">real</text>
+    <text x="326" y="77" font-size="10" fill="#2a7a4b">told</text>
+  </svg>`,
+
+  "string along": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="110" cy="55" r="18" fill="#1a1a2e"/>
+    <circle cx="290" cy="55" r="14" fill="#8a8580" opacity="0.6"/>
+    <path d="M128 55 Q200 25 276 55" stroke="#d4870a" stroke-width="2" fill="none" stroke-dasharray="6,3"/>
+    <path d="M128 55 Q200 85 276 55" stroke="#d4870a" stroke-width="1.5" fill="none" stroke-dasharray="4,4" opacity="0.5"/>
+    <polygon points="274,50 286,55 274,60" fill="#d4870a"/>
+  </svg>`,
+
+  "dig up": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#8a6a40"/>
+    <rect y="60" width="400" height="50" fill="#6a4a28"/>
+    <rect x="160" y="40" width="80" height="60" rx="2" fill="#5a3a18"/>
+    <rect x="190" y="25" width="12" height="30" rx="2" fill="#9a8070"/>
+    <rect x="180" y="20" width="32" height="10" rx="2" fill="#9a8070"/>
+    <rect x="145" y="35" width="50" height="8" rx="1" fill="#c0392b" opacity="0.7"/>
+    <line x1="145" y1="43" x2="145" y2="75" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>
+    <line x1="195" y1="43" x2="195" y2="75" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>
+  </svg>`,
+
+  "fall apart": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <polygon points="200,15 240,80 160,80" fill="#c0bbb4" opacity="0.4" transform="rotate(-15,200,55)"/>
+    <polygon points="200,15 240,80 160,80" fill="none" stroke="#8a8580" stroke-width="2" transform="rotate(-15,200,55)"/>
+    <line x1="175" y1="48" x2="155" y2="90" stroke="#c0392b" stroke-width="1.5"/>
+    <line x1="210" y1="55" x2="240" y2="95" stroke="#c0392b" stroke-width="1.5"/>
+    <line x1="195" y1="75" x2="180" y2="105" stroke="#c0392b" stroke-width="1.5"/>
+    <circle cx="152" cy="93" r="4" fill="#c0392b" opacity="0.6"/>
+    <circle cx="242" cy="97" r="4" fill="#c0392b" opacity="0.6"/>
+    <circle cx="178" cy="107" r="3" fill="#c0392b" opacity="0.4"/>
+  </svg>`,
+
+  "a far cry from": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <rect x="40" y="35" width="100" height="60" rx="4" fill="#b0a898"/>
+    <rect x="50" y="45" width="30" height="20" rx="2" fill="#8a8078"/>
+    <rect x="90" y="45" width="30" height="20" rx="2" fill="#8a8078"/>
+    <rect x="65" y="70" width="20" height="25" fill="#8a8078"/>
+    <rect x="240" y="20" width="120" height="75" rx="4" fill="#2a4a6a"/>
+    <rect x="250" y="32" width="40" height="28" rx="2" fill="#4a7aaa"/>
+    <rect x="300" y="32" width="40" height="28" rx="2" fill="#4a7aaa"/>
+    <rect x="268" y="70" width="24" height="25" fill="#3a6a9a"/>
+    <line x1="142" y1="65" x2="238" y2="65" stroke="#8a8580" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <text x="168" y="60" font-size="10" fill="#8a8580">≠≠≠</text>
+  </svg>`,
+
+  "at face value": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="200" cy="52" r="34" fill="#d4c9b8"/>
+    <circle cx="188" cy="46" r="4" fill="#1a1a2e"/>
+    <circle cx="212" cy="46" r="4" fill="#1a1a2e"/>
+    <path d="M184 62 Q200 72 216 62" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="60" y="35" width="80" height="50" rx="3" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <line x1="62" y1="55" x2="138" y2="55" stroke="#c0392b" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>
+    <text x="70" y="51" font-size="9" fill="#c0392b" opacity="0.8">what's</text>
+    <text x="70" y="65" font-size="9" fill="#c0392b" opacity="0.8">beneath?</text>
+    <line x1="140" y1="60" x2="164" y2="60" stroke="#8a8580" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="78" y="96" font-size="9" fill="#8a8580">ignored</text>
+  </svg>`,
+
+  "keep tabs on": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <circle cx="120" cy="55" r="22" fill="#1a1a2e"/>
+    <circle cx="118" cy="51" r="6" fill="#2a2a4e"/>
+    <ellipse cx="125" cy="60" rx="10" ry="5" fill="#2a2a4e"/>
+    <rect x="175" y="25" width="150" height="60" rx="4" fill="#f5f2ed" stroke="#c0bbb4" stroke-width="1.5"/>
+    <line x1="190" y1="42" x2="310" y2="42" stroke="#c0bbb4" stroke-width="1.5"/>
+    <line x1="190" y1="55" x2="310" y2="55" stroke="#c0bbb4" stroke-width="1.5"/>
+    <line x1="190" y1="68" x2="270" y2="68" stroke="#c0bbb4" stroke-width="1.5"/>
+    <circle cx="183" cy="42" r="3" fill="#c0392b"/>
+    <circle cx="183" cy="55" r="3" fill="#c0392b"/>
+    <circle cx="183" cy="68" r="3" fill="#c0392b"/>
+    <line x1="142" y1="55" x2="173" y2="55" stroke="#1a1a2e" stroke-width="1.5" stroke-dasharray="3,2"/>
+  </svg>`,
+
+  "on edge": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <rect x="180" y="20" width="40" height="70" rx="3" fill="#c0bbb4"/>
+    <circle cx="200" cy="36" r="10" fill="#8a8580"/>
+    <line x1="200" y1="20" x2="200" y2="10" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="2,2"/>
+    <line x1="185" y1="60" x2="170" y2="50" stroke="#d4870a" stroke-width="2" opacity="0.7"/>
+    <line x1="215" y1="60" x2="230" y2="50" stroke="#d4870a" stroke-width="2" opacity="0.7"/>
+    <path d="M150 90 Q200 70 250 90" stroke="#c0392b" stroke-width="2" fill="none"/>
+    <line x1="80"  y1="25" x2="90"  y2="35" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>
+    <line x1="310" y1="25" x2="300" y2="35" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>
+  </svg>`,
+
+  "take its toll": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <path d="M60 30 L120 30 L120 80 L60 80Z" fill="#8a8580" opacity="0.8"/>
+    <path d="M60 30 L120 30 L120 55 L60 55Z" fill="#6a6560"/>
+    <circle cx="260" cy="55" r="32" fill="none" stroke="#c0bbb4" stroke-width="2"/>
+    <line x1="260" y1="23" x2="260" y2="30" stroke="#8a8580" stroke-width="2"/>
+    <line x1="260" y1="55" x2="278" y2="37" stroke="#1a1a2e" stroke-width="2" stroke-linecap="round"/>
+    <line x1="260" y1="55" x2="280" y2="55" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>
+    <line x1="140" y1="55" x2="226" y2="55" stroke="#8a8580" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <polygon points="224,51 236,55 224,59" fill="#8a8580"/>
+  </svg>`,
+
+  "turn a blind eye": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <ellipse cx="200" cy="55" rx="90" ry="40" fill="none" stroke="#c0bbb4" stroke-width="2"/>
+    <circle cx="200" cy="55" r="20" fill="#8a8580"/>
+    <circle cx="200" cy="55" r="10" fill="#1a1a2e"/>
+    <circle cx="204" cy="51" r="4"  fill="#fff" opacity="0.4"/>
+    <line x1="110" y1="20" x2="290" y2="90" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="108" y1="22" x2="112" y2="18" stroke="#c0392b" stroke-width="2"/>
+  </svg>`,
+
+  "read between the lines": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f5f2ed"/>
+    <line x1="60" y1="30" x2="340" y2="30" stroke="#c0bbb4" stroke-width="2"/>
+    <line x1="60" y1="48" x2="340" y2="48" stroke="#c0bbb4" stroke-width="2"/>
+    <line x1="60" y1="66" x2="340" y2="66" stroke="#c0bbb4" stroke-width="2"/>
+    <line x1="60" y1="84" x2="280" y2="84" stroke="#c0bbb4" stroke-width="2"/>
+    <rect x="155" y="40" width="90" height="18" rx="3" fill="#f5c842" opacity="0.4"/>
+    <circle cx="200" cy="49" r="6" fill="#d4870a"/>
+    <circle cx="197" cy="46" r="2" fill="#fff" opacity="0.5"/>
+  </svg>`,
+
+  "lose the thread": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <path d="M60 55 Q100 30 140 55 Q180 80 220 50" stroke="#1a1a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="220" cy="50" r="5" fill="#c0392b"/>
+    <path d="M222 52 Q255 70 280 45" stroke="#c0392b" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+    <path d="M222 52 Q240 80 290 90" stroke="#c0392b" stroke-width="1" fill="none" stroke-dasharray="3,4" opacity="0.5"/>
+    <text x="260" y="48" font-size="22" fill="#c0392b" opacity="0.3">?</text>
+  </svg>`,
+
+  "nagging doubt": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="200" cy="50" r="32" fill="#d4c9b8"/>
+    <text x="186" y="58" font-size="28" fill="#8a8580">?</text>
+    <path d="M200 82 Q200 95 200 100" stroke="#8a8580" stroke-width="2" stroke-dasharray="3,2"/>
+    <circle cx="140" cy="35" r="8" fill="#c0bbb4" opacity="0.5"/>
+    <circle cx="265" cy="40" r="6" fill="#c0bbb4" opacity="0.4"/>
+    <circle cx="155" cy="75" r="5" fill="#c0bbb4" opacity="0.3"/>
+    <line x1="148" y1="35" x2="170" y2="45" stroke="#c0bbb4" stroke-width="1" opacity="0.5"/>
+    <line x1="259" y1="43" x2="238" y2="50" stroke="#c0bbb4" stroke-width="1" opacity="0.4"/>
+  </svg>`,
+
+  "mounting suspicion": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#e8e4de"/>
+    <rect x="60"  y="88" width="30" height="12" rx="1" fill="#c0392b" opacity="0.3"/>
+    <rect x="100" y="78" width="30" height="22" rx="1" fill="#c0392b" opacity="0.45"/>
+    <rect x="140" y="66" width="30" height="34" rx="1" fill="#c0392b" opacity="0.6"/>
+    <rect x="180" y="52" width="30" height="48" rx="1" fill="#c0392b" opacity="0.75"/>
+    <rect x="220" y="36" width="30" height="64" rx="1" fill="#c0392b" opacity="0.85"/>
+    <rect x="260" y="20" width="30" height="80" rx="1" fill="#c0392b"/>
+    <path d="M60 88 L75 88 L115 78 L155 66 L195 52 L235 36 L275 20" stroke="#1a1a2e" stroke-width="1.5" fill="none" stroke-dasharray="3,2" opacity="0.4"/>
+    <text x="298" y="45" font-size="18" fill="#c0392b">!</text>
+  </svg>`,
+
+  "fleeting glimpse": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#c8d4d0"/>
+    <rect y="60" width="400" height="50" fill="#a0b0a8"/>
+    <rect x="30" y="0" width="340" height="12" fill="#606a68"/>
+    <rect x="30" y="12" width="340" height="50" fill="#8a9a98" opacity="0.4"/>
+    <ellipse cx="200" cy="36" rx="30" ry="20" fill="#e8e4de" opacity="0.25"/>
+    <ellipse cx="200" cy="36" rx="12" ry="9"  fill="#e8e4de" opacity="0.5"/>
+    <path d="M0 36 L400 36" stroke="#606a68" stroke-width="1" opacity="0.3"/>
+    <path d="M-20 36 L420 36" stroke="#e8e4de" stroke-width="3" opacity="0.15"/>
+  </svg>`,
+
+  "blinding rage": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#2a0808"/>
+    <circle cx="200" cy="55" r="50" fill="#c0392b" opacity="0.15"/>
+    <circle cx="200" cy="55" r="30" fill="#c0392b" opacity="0.3"/>
+    <circle cx="200" cy="55" r="15" fill="#c0392b" opacity="0.6"/>
+    <line x1="200" y1="5"  x2="200" y2="25" stroke="#ff6040" stroke-width="3" stroke-linecap="round"/>
+    <line x1="200" y1="85" x2="200" y2="105" stroke="#ff6040" stroke-width="3" stroke-linecap="round"/>
+    <line x1="150" y1="55" x2="170" y2="55" stroke="#ff6040" stroke-width="3" stroke-linecap="round"/>
+    <line x1="230" y1="55" x2="250" y2="55" stroke="#ff6040" stroke-width="3" stroke-linecap="round"/>
+    <line x1="164" y1="19" x2="178" y2="33" stroke="#ff6040" stroke-width="2" stroke-linecap="round"/>
+    <line x1="222" y1="77" x2="236" y2="91" stroke="#ff6040" stroke-width="2" stroke-linecap="round"/>
+    <line x1="236" y1="19" x2="222" y2="33" stroke="#ff6040" stroke-width="2" stroke-linecap="round"/>
+    <line x1="178" y1="77" x2="164" y2="91" stroke="#ff6040" stroke-width="2" stroke-linecap="round"/>
+  </svg>`,
+
+  "tightly wound": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <circle cx="200" cy="55" r="40" fill="none" stroke="#c0bbb4" stroke-width="1" stroke-dasharray="2,2"/>
+    <circle cx="200" cy="55" r="30" fill="none" stroke="#8a8580" stroke-width="1.5"/>
+    <circle cx="200" cy="55" r="20" fill="none" stroke="#606060" stroke-width="2"/>
+    <circle cx="200" cy="55" r="10" fill="none" stroke="#1a1a2e" stroke-width="3"/>
+    <circle cx="200" cy="55" r="3"  fill="#c0392b"/>
+    <line x1="200" y1="15" x2="200" y2="44" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="2,2"/>
+  </svg>`,
+
+  "deeply flawed": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <polygon points="200,15 280,90 120,90" fill="#d4c9b8" stroke="#8a8580" stroke-width="2"/>
+    <line x1="185" y1="38" x2="200" y2="72" stroke="#c0392b" stroke-width="2.5"/>
+    <line x1="215" y1="52" x2="200" y2="72" stroke="#c0392b" stroke-width="2.5"/>
+    <line x1="162" y1="78" x2="175" y2="70" stroke="#c0392b" stroke-width="1.5"/>
+    <circle cx="200" cy="72" r="4" fill="#c0392b"/>
+  </svg>`,
+
+  "raw grief": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#1a1a2e"/>
+    <circle cx="200" cy="45" r="28" fill="#2a2a4e"/>
+    <circle cx="190" cy="38" r="4" fill="#8a8ab0"/>
+    <circle cx="210" cy="38" r="4" fill="#8a8ab0"/>
+    <path d="M186 57 Q200 50 214 57" stroke="#8a8ab0" stroke-width="2" fill="none"/>
+    <line x1="188" y1="50" x2="185" y2="73" stroke="#6a8ab0" stroke-width="1.5"/>
+    <line x1="212" y1="50" x2="215" y2="73" stroke="#6a8ab0" stroke-width="1.5"/>
+    <ellipse cx="187" cy="75" rx="4" ry="3" fill="#4a6a90" opacity="0.6"/>
+    <ellipse cx="213" cy="75" rx="4" ry="3" fill="#4a6a90" opacity="0.6"/>
+  </svg>`,
+
+  "break down": `<svg viewBox="0 0 400 110" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="110" fill="#f0eeea"/>
+    <rect x="100" y="20" width="200" height="70" rx="4" fill="#d4c9b8"/>
+    <line x1="148" y1="20" x2="138" y2="90" stroke="#c0392b" stroke-width="2"/>
+    <line x1="200" y1="20" x2="200" y2="90" stroke="#c0392b" stroke-width="2"/>
+    <line x1="252" y1="20" x2="262" y2="90" stroke="#c0392b" stroke-width="2"/>
+    <line x1="100" y1="55" x2="300" y2="55" stroke="#c0392b" stroke-width="1.5"/>
+    <line x1="95" y1="25" x2="95" y2="85" stroke="#8a8580" stroke-width="1.5" opacity="0.4"/>
+    <line x1="305" y1="25" x2="305" y2="85" stroke="#8a8580" stroke-width="1.5" opacity="0.4"/>
+  </svg>`,
+};
+
+const ALL_CARDS = [
+  { cat:"Adjectives",    word:"bleak",               pos:"adj.",    emoji:"🌫️",  def:"Offering no hope or comfort; cold and bare in feeling or appearance.", ex:"Rachel's life at the opening is bleak — no job, no marriage, drinking alone on a train." },
+  { cat:"Adjectives",    word:"stark",               pos:"adj.",    emoji:"⬛",  def:"Sharply clear and unpleasant; without softening or decoration.", ex:"The stark contrast between Rachel's fantasy and her real life drives the novel's tension." },
+  { cat:"Adjectives",    word:"sullen",              pos:"adj.",    emoji:"😒",  def:"Bad-tempered and silent; showing resentment without expressing it openly.", ex:"Scott receives Rachel with a sullen hostility — he wants information but resents needing her." },
+  { cat:"Adjectives",    word:"hollow",              pos:"adj.",    emoji:"⭕",  def:"Having an empty space inside; also: lacking sincerity or real feeling.", ex:"Tom's expressions of concern for Rachel ring hollow once we understand what he has done." },
+  { cat:"Adjectives",    word:"blunt",               pos:"adj.",    emoji:"🪨",  def:"Direct and straightforward, sometimes to the point of rudeness; also not sharp.", ex:"DS Gaskill is blunt with Rachel — he makes no effort to soften his scepticism." },
+  { cat:"Adjectives",    word:"murky",               pos:"adj.",    emoji:"🌊",  def:"Dark, dirty, and difficult to see through; also: not clear or honest.", ex:"The novel's moral landscape is deliberately murky — no narrator is fully trustworthy." },
+  { cat:"Adjectives",    word:"shrewd",              pos:"adj.",    emoji:"🦊",  def:"Having sharp judgement; clever at understanding situations to one's advantage.", ex:"Anna is shrewder than she appears — she notices things about Tom she chooses not to examine." },
+  { cat:"Adjectives",    word:"raw",                 pos:"adj.",    emoji:"🩸",  def:"Painfully exposed or sensitive; not processed or softened by time.", ex:"Megan's grief over her baby is still raw years later, surfacing the moment she opens up." },
+  { cat:"Adjectives",    word:"numb",                pos:"adj.",    emoji:"🧊",  def:"Unable to feel; emotionally deadened, often as a response to pain.", ex:"After years of self-blame, Rachel has become numb to her own suffering." },
+  { cat:"Adjectives",    word:"brittle",             pos:"adj.",    emoji:"🪟",  def:"Hard but likely to break suddenly; also: tense and fragile in manner.", ex:"Anna's composure is brittle — it holds until the moment Tom's violence becomes undeniable." },
+  { cat:"Adjectives",    word:"dreary",              pos:"adj.",    emoji:"🌧️",  def:"Dull, bleak, and without interest or variety.", ex:"The daily commute through the same dreary stretch of track mirrors Rachel's stagnant life." },
+  { cat:"Verbs",         word:"brood",               pos:"v.",      emoji:"🌑",  def:"To think at length in a troubled, angry, or gloomy way.", ex:"Rachel broods over every detail of her marriage — replaying scenes, reassigning blame." },
+  { cat:"Verbs",         word:"dwell on",            pos:"v.",      emoji:"🔁",  def:"To think, speak, or write at length about something, especially something unpleasant.", ex:"The novel's structure forces every narrator to dwell on the same traumatic period." },
+  { cat:"Verbs",         word:"fester",              pos:"v.",      emoji:"🦠",  def:"To become worse or more intense over time, like an infected wound.", ex:"Rachel's obsession with Tom's new life festers throughout the years since the divorce." },
+  { cat:"Verbs",         word:"unravel",             pos:"v.",      emoji:"🧶",  def:"To undo or fall apart; to become clear piece by piece.", ex:"Tom's carefully maintained story begins to unravel once Rachel starts trusting her own memories." },
+  { cat:"Verbs",         word:"lurk",                pos:"v.",      emoji:"👁️",  def:"To be present in a hidden or inconspicuous way, often with threatening intent.", ex:"A sense of danger lurks behind every domestic scene on Blenheim Road." },
+  { cat:"Verbs",         word:"lash out",            pos:"v.",      emoji:"⚡",  def:"To attack suddenly, physically or verbally, usually out of frustration or fear.", ex:"When Rachel confronts Tom, he lashes out — the charm drops instantly." },
+  { cat:"Verbs",         word:"let on",              pos:"v.",      emoji:"🤫",  def:"To reveal something you know or feel; to give away information.", ex:"Tom never lets on to Anna what really happened the night Megan disappeared." },
+  { cat:"Verbs",         word:"gloss over",          pos:"v.",      emoji:"🖌️",  def:"To deal with something briefly or superficially, to avoid examining it closely.", ex:"Anna consistently glosses over the signs of Tom's controlling behaviour." },
+  { cat:"Verbs",         word:"pin down",            pos:"v.",      emoji:"📍",  def:"To identify or define something precisely; also to hold someone so they can't move.", ex:"Rachel struggles to pin down exactly what she saw from the train that Saturday morning." },
+  { cat:"Verbs",         word:"make out",            pos:"v.",      emoji:"🔭",  def:"To manage to see or hear something with difficulty; also to claim or pretend.", ex:"Through the train window she can barely make out the figures in the garden." },
+  { cat:"Phrasal verbs", word:"get away with",       pos:"phr. v.", emoji:"🏃",  def:"To escape punishment or consequences for something wrong.", ex:"Tom gets away with years of manipulation because Rachel has been made to doubt herself." },
+  { cat:"Phrasal verbs", word:"face up to",          pos:"phr. v.", emoji:"🪞",  def:"To confront a difficult truth or situation honestly.", ex:"The novel's climax forces Anna to finally face up to who her husband really is." },
+  { cat:"Phrasal verbs", word:"catch on",            pos:"phr. v.", emoji:"💡",  def:"To begin to understand something that was not immediately obvious.", ex:"The police are slow to catch on to the fact that Rachel's account points in the right direction." },
+  { cat:"Phrasal verbs", word:"cover up",            pos:"phr. v.", emoji:"🙈",  def:"To conceal a mistake, crime, or embarrassing fact.", ex:"Tom meticulously covers up any evidence of his relationship with Megan." },
+  { cat:"Phrasal verbs", word:"play down",           pos:"phr. v.", emoji:"📉",  def:"To make something seem less important than it really is.", ex:"Tom plays down Rachel's reports of strange incidents, reframing them as symptoms of her drinking." },
+  { cat:"Phrasal verbs", word:"string along",        pos:"phr. v.", emoji:"🪡",  def:"To keep someone in a state of false hope or uncertainty.", ex:"Tom strings Anna along with a version of their life that is largely constructed." },
+  { cat:"Phrasal verbs", word:"dig up",              pos:"phr. v.", emoji:"⛏️",  def:"To uncover information that was hidden or forgotten.", ex:"Rachel is determined to dig up a memory she cannot quite access." },
+  { cat:"Phrasal verbs", word:"fall apart",          pos:"phr. v.", emoji:"💔",  def:"To break into pieces; to lose emotional or practical control.", ex:"Rachel's life fell apart gradually — job, marriage, self-esteem — one thing after another." },
+  { cat:"Idioms",        word:"a far cry from",      pos:"idiom",   emoji:"🏚️",  def:"Very different from; not at all similar to.", ex:"Rachel's life in Cathy's spare room is a far cry from the house and marriage she once had." },
+  { cat:"Idioms",        word:"at face value",       pos:"idiom",   emoji:"🎭",  def:"Accepting something as it appears, without questioning it.", ex:"Anna has been taking Tom's account of his first marriage at face value for years." },
+  { cat:"Idioms",        word:"keep tabs on",        pos:"idiom",   emoji:"🗂️",  def:"To monitor or watch someone closely.", ex:"Tom keeps careful tabs on Rachel's movements, disguised as concern for her wellbeing." },
+  { cat:"Idioms",        word:"on edge",             pos:"idiom",   emoji:"😬",  def:"Nervous, tense, and easily irritated.", ex:"Rachel is constantly on edge during her meetings with Scott — one slip could expose her lies." },
+  { cat:"Idioms",        word:"take its toll",       pos:"idiom",   emoji:"⏳",  def:"To cause damage or suffering over time.", ex:"Years of drinking and self-blame have taken their toll on Rachel's health and credibility." },
+  { cat:"Idioms",        word:"turn a blind eye",    pos:"idiom",   emoji:"🙈",  def:"To pretend not to notice something wrong.", ex:"Anna has long turned a blind eye to the inconsistencies in Tom's behaviour." },
+  { cat:"Idioms",        word:"read between the lines", pos:"idiom", emoji:"📖", def:"To understand the hidden meaning behind what is said or written.", ex:"Reading between the lines of Rachel's scattered memories, the truth slowly emerges." },
+  { cat:"Idioms",        word:"lose the thread",     pos:"idiom",   emoji:"🧵",  def:"To stop being able to follow an argument, story, or train of thought.", ex:"Rachel frequently loses the thread of events during her blackouts." },
+  { cat:"Collocations",  word:"nagging doubt",       pos:"colloc.", emoji:"❓",  def:"A doubt that persists quietly and won't go away — 'nagging' is the natural collocate.", ex:"A nagging doubt about Tom's account of their marriage begins to surface in Rachel's mind." },
+  { cat:"Collocations",  word:"mounting suspicion",  pos:"colloc.", emoji:"📈",  def:"Suspicion that grows gradually. 'Mounting' suggests slow, unstoppable accumulation.", ex:"Rachel's mounting suspicion that Tom was involved hardens into something she can no longer dismiss." },
+  { cat:"Collocations",  word:"fleeting glimpse",    pos:"colloc.", emoji:"👁️",  def:"A very quick, incomplete look. 'Fleeting' and 'glimpse' are near-inseparable in English.", ex:"A fleeting glimpse from a train window is the basis for everything Rachel thinks she knows." },
+  { cat:"Collocations",  word:"blinding rage",       pos:"colloc.", emoji:"🔥",  def:"Anger so intense it overwhelms reason. 'Blinding' is the strong natural collocate for rage.", ex:"When Scott learns of the affair, his blinding rage makes him the obvious suspect." },
+  { cat:"Collocations",  word:"tightly wound",       pos:"colloc.", emoji:"🌀",  def:"Extremely tense and controlled, likely to react strongly under pressure.", ex:"Scott is tightly wound from the moment Megan goes missing — a wrong word could break him." },
+  { cat:"Collocations",  word:"deeply flawed",       pos:"colloc.", emoji:"⚠️",  def:"Having serious imperfections. 'Deeply' intensifies character or moral failings.", ex:"Every narrator in the novel is deeply flawed, which is precisely what makes them believable." },
+  { cat:"Collocations",  word:"raw grief",           pos:"colloc.", emoji:"😢",  def:"Grief that is recent or unprocessed. 'Raw' collocates with pain and emotion, not objects.", ex:"Megan's raw grief over the baby has never been processed — only buried." },
+  { cat:"Collocations",  word:"break down",          pos:"colloc.", emoji:"🧩",  def:"To stop functioning; to lose emotional control; or to analyse in detail — context decides.", ex:"Under questioning, Rachel's carefully constructed version of events begins to break down." },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+const CATS = ["All", ...new Set(ALL_CARDS.map(c => c.cat))];
+let sessionSize  = 0;   // 0 = all
+let activeFilter = "All";
+let deck = [], current = 0, flipped = false;
+let scores = { 0:0, 1:0, 2:0 };
+
+// ── SETUP ──────────────────────────────────────────────────────────────────
+function buildCatGrid() {
+  const g = document.getElementById('cat-grid');
+  g.innerHTML = '';
+  CATS.forEach(cat => {
+    const b = document.createElement('button');
+    b.className = 'cat-btn' + (cat === activeFilter ? ' active' : '');
+    b.textContent = cat;
+    b.onclick = () => {
+      activeFilter = cat;
+      document.querySelectorAll('.cat-btn').forEach(x => x.classList.toggle('active', x.textContent === cat));
+    };
+    g.appendChild(b);
+  });
+}
+
+function setSize(n) {
+  sessionSize = n;
+  document.querySelectorAll('.size-btn').forEach(b => {
+    const val = b.textContent === 'All' ? 0 : parseInt(b.textContent);
+    b.classList.toggle('active', val === n);
+  });
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function buildDeck() {
+  let pool = activeFilter === 'All' ? ALL_CARDS : ALL_CARDS.filter(c => c.cat === activeFilter);
+  // Prioritise hard cards, then shuffle the rest
+  const hard   = pool.filter(c => c._score === 0);
+  const others = shuffle(pool.filter(c => c._score !== 0));
+  let ordered  = [...hard, ...others];
+  if (sessionSize > 0) ordered = ordered.slice(0, sessionSize);
+  return ordered;
+}
+
+function startSession() {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('study-area').classList.add('active');
+  deck = buildDeck();
+  current = 0;
+  scores = {0:0,1:0,2:0};
+  updateHeader();
+  showCard();
+}
+
+// ── STUDY ──────────────────────────────────────────────────────────────────
+function showCard() {
+  if (current >= deck.length) { showDone(); return; }
+  const c = deck[current];
+  document.getElementById('cat-label').textContent  = c.cat;
+  document.getElementById('front-emoji').textContent = c.emoji;
+  document.getElementById('front-word').textContent  = c.word;
+  document.getElementById('front-pos').textContent   = c.pos;
+  document.getElementById('back-def').textContent    = c.def;
+  document.getElementById('back-ex').textContent     = c.ex;
+
+  // SVG scene on back
+  const bv = document.getElementById('back-visual');
+  bv.innerHTML = svgScenes[c.word] || `<span style="font-size:3rem">${c.emoji}</span>`;
+
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('verdicts').classList.remove('visible');
+  flipped = false;
+  updateProgress();
+}
+
+function flipCard() {
+  if (flipped) return;
+  flipped = true;
+  document.getElementById('card-inner').classList.add('flipped');
+  setTimeout(() => document.getElementById('verdicts').classList.add('visible'), 280);
+}
+
+function grade(score) {
+  deck[current]._score = score;
+  scores[score]++;
+  updateHeader();
+  current++;
+  showCard();
+}
+
+function updateHeader() {
+  document.getElementById('s-hard').textContent  = scores[0];
+  document.getElementById('s-ok').textContent    = scores[1];
+  document.getElementById('s-good').textContent  = scores[2];
+}
+
+function updateProgress() {
+  const total = deck.length, done = current;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  document.getElementById('prog-text').textContent = `Card ${done+1} of ${total}`;
+  document.getElementById('prog-pct').textContent  = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+// ── DONE ───────────────────────────────────────────────────────────────────
+function showDone() {
+  document.getElementById('study-area').classList.remove('active');
+  document.getElementById('done-screen').classList.add('active');
+  document.getElementById('d-hard').textContent  = scores[0];
+  document.getElementById('d-ok').textContent    = scores[1];
+  document.getElementById('d-good').textContent  = scores[2];
+}
+
+function nextRound() {
+  document.getElementById('done-screen').classList.remove('active');
+  document.getElementById('study-area').classList.add('active');
+  deck = buildDeck();
+  current = 0; scores = {0:0,1:0,2:0};
+  updateHeader(); showCard();
+}
+
+function reviewWeak() {
+  const weak = ALL_CARDS.filter(c => c._score === 0);
+  if (!weak.length) { alert("No weak cards — great job!"); goSetup(); return; }
+  document.getElementById('done-screen').classList.remove('active');
+  document.getElementById('study-area').classList.add('active');
+  deck = weak; current = 0; scores = {0:0,1:0,2:0};
+  updateHeader(); showCard();
+}
+
+function goSetup() {
+  document.getElementById('done-screen').classList.remove('active');
+  document.getElementById('study-area').classList.remove('active');
+  document.getElementById('setup-screen').classList.remove('hidden');
+}
+
+// keyboard
+document.addEventListener('keydown', e => {
+  const sa = document.getElementById('study-area');
+  if (!sa.classList.contains('active')) return;
+  if ((e.key===' '||e.key==='Enter') && !flipped) { e.preventDefault(); flipCard(); }
+  if (flipped) {
+    if (e.key==='1') grade(0);
+    if (e.key==='2') grade(1);
+    if (e.key==='3') grade(2);
+  }
+});
+
+// init
+buildCatGrid();
+document.getElementById('card-wrap').addEventListener('click', flipCard);
+</script>
+</body>
+</html>
